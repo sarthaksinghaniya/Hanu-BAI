@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HANU-BAI - DEV Mode Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #8B5FBF 0%, #60A5FA 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-section {
+            background: rgba(139, 95, 191, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-pic {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .user-info h3 {
+            color: #2D3748;
+            margin-bottom: 5px;
+        }
+
+        .status {
+            color: #10B981;
+            font-size: 12px;
+        }
+
+        .modules-section h4 {
+            color: #2D3748;
+            margin: 20px 0 15px 0;
+            font-size: 16px;
+        }
+
+        .module-btn {
+            width: 100%;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 12px;
+            color: #2D3748;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .module-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-section {
+            margin-top: 20px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .setting-row label {
+            color: #2D3748;
+            font-size: 14px;
+        }
+
+        select {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            color: #2D3748;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-area {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-message h1 {
+            color: #8B5FBF;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message p {
+            color: #2D3748;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .dev-info {
+            color: #6B7280;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-message .message-header {
+            color: #2563EB;
+        }
+
+        .ai-message .message-header {
+            color: #8B5FBF;
+        }
+
+        .system-message .message-header {
+            color: #6B7280;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #9CA3AF;
+            font-weight: normal;
+        }
+
+        .input-area {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .voice-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #EC4899;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            background: #DB2777;
+            transform: scale(1.05);
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: #2D3748;
+            outline: none;
+        }
+
+        .text-input::placeholder {
+            color: #9CA3AF;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #8B5FBF;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: #7C3AED;
+            transform: scale(1.05);
+        }
+
+        .demo-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: #8B5FBF;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .typing-indicator {
+            display: none;
+            color: #8B5FBF;
+            font-style: italic;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-badge">🤖 DEV MODE DEMO</div>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <div class="profile-pic">🤖</div>
+                <div class="user-info">
+                    <h3>User: Guest</h3>
+                    <div class="status">Status: Online</div>
+                </div>
+            </div>
+
+            <!-- Modules Section -->
+            <div class="modules-section">
+                <h4>Modules</h4>
+                <button class="module-btn" onclick="activateModule('File Explorer')">📁 File Explorer</button>
+                <button class="module-btn" onclick="activateModule('Web Crawler')">🌐 Web Crawler</button>
+                <button class="module-btn" onclick="activateModule('GitHub Search')">🐙 GitHub Search</button>
+                <button class="module-btn" onclick="activateModule('Ticket Booking')">🎫 Ticket Booking</button>
+                <button class="module-btn" onclick="activateModule('AI Sync')">🤖 AI Sync</button>
+                <button class="module-btn" onclick="activateModule('Error Solver')">🔧 Error Solver</button>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="settings-section">
+                <h4>Settings</h4>
+                <div class="setting-row">
+                    <label>Theme:</label>
+                    <select onchange="changeTheme(this.value)">
+                        <option value="fairy-tail">Fairy Tail</option>
+                        <option value="ocean-breeze">Ocean Breeze</option>
+                        <option value="sunset-glow">Sunset Glow</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Voice:</label>
+                    <select onchange="changeVoice(this.value)">
+                        <option value="girl-soft">Girl Soft</option>
+                        <option value="male-professional">Male Professional</option>
+                        <option value="neutral-calm">Neutral Calm</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Area -->
+            <div class="chat-area" id="chatArea">
+                <div class="welcome-message">
+                    <h1>🤖 Welcome to HANU-BAI!</h1>
+                    <p>Your intelligent assistant with self-learning capabilities.</p>
+                    <div class="dev-info">
+                        🎯 I learn from every interaction<br>
+                        💬 Ask me anything using voice or text<br>
+                        🔧 Currently running in <strong>DEVELOPMENT</strong> mode
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <button class="voice-btn" onclick="toggleVoice()" id="voiceBtn">🎤</button>
+                <input type="text" class="text-input" placeholder="Ask me anything..." id="textInput" onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isListening = false;
+        let messageCount = 0;
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function addMessage(sender, message, type = 'user') {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    ${sender} <span class="timestamp">(${getCurrentTime()})</span>
+                </div>
+                <div>${message}</div>
+            `;
+            
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('textInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage('You', message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response after delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                const responses = [
+                    "🤖 (Mock Mode) I would help you with that! This is a development mode response.",
+                    "📁 (Mock) I would analyze your files and provide insights. Enable production mode for full functionality.",
+                    "🌐 (Mock) I would search the web and extract information for you. This requires production mode.",
+                    "🔧 (Mock) I would debug and solve your coding problems. Full debugging available in production mode.",
+                    "🎯 (Mock) I'm learning from our conversation! In production mode, I would provide more detailed responses."
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addMessage('HANU-BAI', randomResponse, 'ai');
+            }, 1500);
+        }
+
+        function showTypingIndicator() {
+            const chatArea = document.getElementById('chatArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-header">
+                    HANU-BAI <span class="timestamp">(${getCurrentTime()})</span>
+                </div>
+                <div>🤔 Thinking...</div>
+            `;
+            chatArea.appendChild(typingDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function toggleVoice() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            
+            if (!isListening) {
+                isListening = true;
+                voiceBtn.textContent = '🔴';
+                voiceBtn.style.background = '#EF4444';
+                addMessage('System', '🎤 Listening... Speak now!', 'system');
+                
+                // Simulate voice recognition
+                setTimeout(() => {
+                    isListening = false;
+                    voiceBtn.textContent = '🎤';
+                    voiceBtn.style.background = '#EC4899';
+                    
+                    // Simulate recognized speech
+                    const voiceInputs = [
+                        "Hello HANU-BAI",
+                        "What can you do?",
+                        "Help me with coding",
+                        "Tell me about yourself"
+                    ];
+                    const randomInput = voiceInputs[Math.floor(Math.random() * voiceInputs.length)];
+                    addMessage('You (Voice)', randomInput, 'user');
+                    
+                    // Trigger AI response
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        addMessage('HANU-BAI', '🎤 (Mock Voice) I heard you clearly! In production mode, I would provide full voice interaction.', 'ai');
+                    }, 1500);
+                }, 3000);
+            }
+        }
+
+        function activateModule(moduleName) {
+            addMessage('System', `${getModuleIcon(moduleName)} <strong>${moduleName}</strong> activated!<br><br>This is a mock response in DEV mode. Enable production mode for full functionality.`, 'system');
+        }
+
+        function getModuleIcon(moduleName) {
+            const icons = {
+                'File Explorer': '📁',
+                'Web Crawler': '🌐',
+                'GitHub Search': '🐙',
+                'Ticket Booking': '🎫',
+                'AI Sync': '🤖',
+                'Error Solver': '🔧'
+            };
+            return icons[moduleName] || '⚙️';
+        }
+
+        function changeTheme(theme) {
+            const body = document.body;
+            const themes = {
+                'fairy-tail': 'linear-gradient(135deg, #8B5FBF 0%, #60A5FA 100%)',
+                'ocean-breeze': 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
+                'sunset-glow': 'linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)'
+            };
+            body.style.background = themes[theme];
+            addMessage('System', `🎨 Theme changed to: ${theme.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}`, 'system');
+        }
+
+        function changeVoice(voice) {
+            addMessage('System', `🗣️ Voice changed to: ${voice.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}`, 'system');
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize with a demo message
+        setTimeout(() => {
+            addMessage('System', 'Welcome to HANU-BAI DEV mode! Try typing a message or clicking the voice button.', 'system');
+        }, 1000);
+    </script>
+</body>
+</html>
