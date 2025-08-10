@@ -82,6 +82,41 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
+        
+        .command {
+            color: #4F46E5;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .command:hover {
+            color: #4338CA;
+        }
+        
+        .demo-queries {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        .demo-query {
+            display: inline-block;
+            margin: 3px;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .demo-query:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
 
         .settings-section {
             margin-top: 20px;
@@ -178,6 +213,41 @@
             font-size: 12px;
             color: #9CA3AF;
             font-weight: normal;
+        }
+        
+        .command {
+            color: #4F46E5;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .command:hover {
+            color: #4338CA;
+        }
+        
+        .demo-queries {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        
+        .demo-query {
+            display: inline-block;
+            margin: 3px;
+            padding: 5px 10px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 15px;
+            color: #C7D2FE;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .demo-query:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
         }
 
         .input-area {
@@ -289,12 +359,27 @@
             <!-- Modules Section -->
             <div class="modules-section">
                 <h4>Modules</h4>
-                <button class="module-btn" onclick="activateModule('File Explorer')">📁 File Explorer</button>
-                <button class="module-btn" onclick="activateModule('Web Crawler')">🌐 Web Crawler</button>
-                <button class="module-btn" onclick="activateModule('GitHub Search')">🐙 GitHub Search</button>
-                <button class="module-btn" onclick="activateModule('Ticket Booking')">🎫 Ticket Booking</button>
-                <button class="module-btn" onclick="activateModule('AI Sync')">🤖 AI Sync</button>
-                <button class="module-btn" onclick="activateModule('Error Solver')">🔧 Error Solver</button>
+                <button class="module-btn" onclick="activateModule('file-explorer')">
+                <span style="font-size: 18px;">📁</span> File Explorer
+            </button>
+            <button class="module-btn" onclick="activateModule('web-crawler')">
+                <span style="font-size: 18px;">🌐</span> Web Crawler
+            </button>
+            <button class="module-btn" onclick="activateModule('github-search')">
+                <span style="font-size: 18px;">🐙</span> GitHub Search
+            </button>
+            <button class="module-btn" onclick="activateModule('ticket-booking')">
+                <span style="font-size: 18px;">🎫</span> Ticket Booking
+            </button>
+            <button class="module-btn" onclick="activateModule('ai-sync')">
+                <span style="font-size: 18px;">🤖</span> AI Sync
+            </button>
+            <button class="module-btn" onclick="activateModule('error-solver')">
+                <span style="font-size: 18px;">🔧</span> Error Solver
+            </button>
+            <button class="module-btn" onclick="activateModule('python-docs')">
+                <span style="font-size: 18px;">🐍</span> Python Documentation
+            </button>
             </div>
 
             <!-- Settings Section -->
@@ -367,7 +452,7 @@
             chatArea.scrollTop = chatArea.scrollHeight;
         }
 
-        function sendMessage() {
+        async function sendMessage() {
             const input = document.getElementById('textInput');
             const message = input.value.trim();
             
@@ -380,19 +465,35 @@
             // Show typing indicator
             showTypingIndicator();
             
-            // Simulate AI response after delay
-            setTimeout(() => {
+            try {
+                // Check if this is a Python docs command
+                const lowerMsg = message.toLowerCase();
+                if (lowerMsg.startsWith('python ') || 
+                    lowerMsg.startsWith('help ') ||
+                    lowerMsg.startsWith('python_help ')) {
+                    
+                    // Process Python documentation command
+                    await processPythonCommand(message);
+                } else {
+                    // Default response for other messages
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        const responses = [
+                            "🤖 (Mock Mode) I would help you with that! This is a development mode response.",
+                            "📁 (Mock) I would analyze your files and provide insights. Enable production mode for full functionality.",
+                            "🌐 (Mock) I would search the web and extract information for you. This requires production mode.",
+                            "🔧 (Mock) I would debug and solve your coding problems. Full debugging available in production mode.",
+                            "🎯 (Mock) I'm learning from our conversation! In production mode, I would provide more detailed responses."
+                        ];
+                        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                        addMessage('HANU-BAI', randomResponse, 'ai');
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Error processing message:', error);
                 hideTypingIndicator();
-                const responses = [
-                    "🤖 (Mock Mode) I would help you with that! This is a development mode response.",
-                    "📁 (Mock) I would analyze your files and provide insights. Enable production mode for full functionality.",
-                    "🌐 (Mock) I would search the web and extract information for you. This requires production mode.",
-                    "🔧 (Mock) I would debug and solve your coding problems. Full debugging available in production mode.",
-                    "🎯 (Mock) I'm learning from our conversation! In production mode, I would provide more detailed responses."
-                ];
-                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-                addMessage('HANU-BAI', randomResponse, 'ai');
-            }, 1500);
+                addMessage('HANU-BAI', 'Sorry, something went wrong while processing your request.', 'ai');
+            }
         }
 
         function showTypingIndicator() {
@@ -452,8 +553,114 @@
             }
         }
 
+        // Python documentation search functionality
+        const pythonDocs = {
+            search: async function(query) {
+                try {
+                    const response = await fetch('http://localhost:5000/search', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ query })
+                    });
+                    const data = await response.json();
+                    return data.success ? data.response : `Error: ${data.error || 'Unknown error'}`;
+                } catch (error) {
+                    console.error('Python docs error:', error);
+                    return 'Failed to connect to Python documentation service. Make sure the server is running.';
+                }
+            },
+            
+            getHelp: async function(topic) {
+                try {
+                    const response = await fetch('http://localhost:5000/help', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ topic })
+                    });
+                    const data = await response.json();
+                    return data.success ? data.response : `Error: ${data.error || 'Unknown error'}`;
+                } catch (error) {
+                    console.error('Python help error:', error);
+                    return 'Failed to get Python help. Make sure the server is running.';
+                }
+            },
+            
+            demoQueries: [
+                'list comprehension',
+                'dictionary methods',
+                'decorators',
+                'context managers',
+                'generators',
+                'async/await'
+            ],
+            
+            demoTopics: [
+                'list', 'dict', 'os.path', 'datetime', 'json', 're'
+            ]
+        };
+
+        // Process Python documentation commands
+        async function processPythonCommand(command) {
+            const lowerCmd = command.toLowerCase();
+            let response = '';
+            
+            if (lowerCmd.startsWith('python ')) {
+                const query = command.substring(7).trim();
+                response = await pythonDocs.search(query);
+            } else if (lowerCmd.startsWith('help ')) {
+                const topic = command.substring(5).trim();
+                response = await pythonDocs.getHelp(topic);
+            } else if (lowerCmd.startsWith('python_help ')) {
+                const topic = command.substring(11).trim();
+                response = await pythonDocs.getHelp(topic);
+            } else {
+                response = 'Invalid Python documentation command. Try "python <query>" or "help <topic>"';
+            }
+            
+            addMessage('HANU-BAI', response, 'ai');
+        }
+
         function activateModule(moduleName) {
-            addMessage('System', `${getModuleIcon(moduleName)} <strong>${moduleName}</strong> activated!<br><br>This is a mock response in DEV mode. Enable production mode for full functionality.`, 'system');
+            if (moduleName === 'python-docs') {
+                // Show Python documentation interface
+                const message = `🐍 <strong>Python Documentation Search</strong><br><br>` +
+                    `You can search Python documentation or get help on specific topics.<br><br>` +
+                    `<strong>Try these commands:</strong><br>` +
+                    `• <span class="command" onclick="handlePythonCommand('python list comprehension')">python list comprehension</span><br>` +
+                    `• <span class="command" onclick="handlePythonCommand('help dict')">help dict</span><br>` +
+                    `• <span class="command" onclick="handlePythonCommand('python_help os.path')">python_help os.path</span><br><br>` +
+                    `Or type your own Python documentation query.`;
+                
+                addMessage('System', message, 'system');
+                
+                // Show demo queries as quick buttons
+                let demoHtml = `<div class="demo-queries">`;
+                demoHtml += `<strong>Example searches:</strong><br>`;
+                pythonDocs.demoQueries.forEach(query => {
+                    demoHtml += `<button class="demo-query" onclick="handlePythonCommand('python ${query}')">${query}</button> `;
+                });
+                demoHtml += `<br><br><strong>Help topics:</strong><br>`;
+                pythonDocs.demoTopics.forEach(topic => {
+                    demoHtml += `<button class="demo-query" onclick="handlePythonCommand('help ${topic}')">${topic}</button> `;
+                });
+                demoHtml += `</div>`;
+                
+                addMessage('System', demoHtml, 'system');
+            } else {
+                // Default module activation
+                addMessage('System', `Activated module: ${moduleName}`, 'system');
+            }
+        }
+        
+        // Handle Python documentation commands from buttons
+        function handlePythonCommand(command) {
+            const input = document.getElementById('textInput');
+            input.value = command;
+            sendMessage();
         }
 
         function getModuleIcon(moduleName) {

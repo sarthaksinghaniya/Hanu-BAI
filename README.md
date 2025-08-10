@@ -22,6 +22,7 @@ A beautiful, modern voice-enabled AI assistant with self-learning capabilities, 
 - **🎫 Ticket Booking**: Handle event and travel bookings
 - **🤖 AI Sync**: Synchronize with various AI services
 - **🔧 Error Solver**: Debug and solve coding problems
+- **🐍 Python Documentation**: Search Python documentation and get help on Python topics
 
 ### 🛡️ Development Features
 - **Dev/Prod Toggle**: Test without API keys using mock responses
@@ -69,8 +70,17 @@ A beautiful, modern voice-enabled AI assistant with self-learning capabilities, 
 When you first run HANU-BAI, you'll see:
 - A beautiful gradient interface
 - Welcome message with current mode (DEV/PROD)
-- Sidebar with modules and settings
+- Sidebar with modules
 - Input area with voice and text options
+
+### Basic Commands
+- `help` - Show available commands
+- `exit` - Close the application
+- `clear` - Clear the chat history
+
+### Python Documentation Commands
+- `python <query>` - Search Python documentation (e.g., `python list comprehension`)
+- `help <topic>` - Get help on a specific Python topic (e.g., `help list` or `python_help os.path`)
 
 ### Voice Interaction
 1. Click the 🎤 microphone button

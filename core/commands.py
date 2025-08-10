@@ -6,6 +6,16 @@ import re
 import logging
 from typing import Dict, List, Any, Callable, Optional, Tuple, Union
 from dataclasses import dataclass
+import sys
+import os
+
+# Add the project root to the path
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+try:
+    from modules.python_docs import PythonDocsSearch
+except ImportError as e:
+    logger.warning(f"Python docs search module not available: {e}")
 
 logger = logging.getLogger(__name__)
 
@@ -35,8 +45,18 @@ class CommandRouter:
         """Initialize the command router"""
         self.commands: Dict[str, Command] = {}
         self._help_text_cache = None
+        self.python_docs = None
+        self._initialize_services()
         self._register_builtin_commands()
         logger.info("Command router initialized")
+        
+    def _initialize_services(self):
+        """Initialize required services"""
+        try:
+            self.python_docs = PythonDocsSearch()
+        except Exception as e:
+            logger.warning(f"Failed to initialize Python docs search: {e}")
+            self.python_docs = None
     
     def _register_builtin_commands(self):
         """Register built-in commands"""
@@ -58,8 +78,26 @@ class CommandRouter:
         self.register_command(
             name="clear",
             description="Clear the screen",
-            handler=self._handle_clear,
             aliases=["cls"]
+        )
+        
+        # Register Python documentation commands
+        self.register_command(
+            name="python",
+            description="Search Python documentation",
+            handler=self._handle_python_docs,
+            aliases=["py", "pydoc"],
+            pattern=r'^python\s+(?P<query>.+)$',
+            requires_auth=False
+        )
+        
+        self.register_command(
+            name="help_python",
+            description="Get help on a Python topic",
+            handler=self._handle_python_help,
+            aliases=["pyhelp", "python_help"],
+            pattern=r'^help\s+(?:python\s+)?(?P<topic>[\w\.]+)$',
+            requires_auth=False
         )
     
     def register_command(
@@ -302,7 +340,43 @@ class CommandRouter:
         # This will be handled by the main application
         raise SystemExit("Goodbye!")
     
-    def _handle_clear(self, args: List[str], **context) -> str:
-        """Handle the clear screen command"""
-        # This is a special command that the UI will handle
-        return "__CLEAR_SCREEN__"
+    def _handle_clear(self, *args, **kwargs) -> str:
+        """Handle clear screen command"""
+        return "CLEAR"
+        
+    def _handle_python_docs(self, query: str = None, **kwargs) -> str:
+        """
+        Handle Python documentation search
+        
+        Args:
+            query: The search query
+            
+        Returns:
+            Response with documentation search results
+        """
+        if not query:
+            return "Please provide a search query. Example: 'python list comprehension'"
+            
+        if not self.python_docs:
+            return "Python documentation search is not available at the moment."
+            
+        result = self.python_docs.search_python_docs(query)
+        return result["response"]
+        
+    def _handle_python_help(self, topic: str = None, **kwargs) -> str:
+        """
+        Get help on a specific Python topic
+        
+        Args:
+            topic: The Python topic to get help with
+            
+        Returns:
+            Help message with documentation link
+        """
+        if not topic:
+            return "Please specify a Python topic. Example: 'help list' or 'python_help os.path'"
+            
+        if not self.python_docs:
+            return "Python help is not available at the moment."
+            
+        return self.python_docs.get_help_on_topic(topic)

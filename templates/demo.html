@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HANU-BAI Python Docs Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .result-card {
+            transition: all 0.3s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing {
+            border-right: 2px solid #4a5568;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: #4a5568; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-8 px-4">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl font-bold mb-2">HANU-BAI</h1>
+            <p class="text-xl opacity-90">Python Documentation Search</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Search Section -->
+        <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center border-2 border-gray-300 rounded-lg overflow-hidden">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search Python documentation..." 
+                    class="flex-1 px-4 py-3 focus:outline-none"
+                >
+                <button 
+                    id="searchBtn" 
+                    class="bg-blue-600 text-white px-6 py-3 hover:bg-blue-700 transition-colors"
+                >
+                    <i class="fas fa-search mr-2"></i> Search
+                </button>
+            </div>
+            
+            <div class="mt-4">
+                <p class="text-sm text-gray-600 mb-2">Try these searches:</p>
+                <div class="flex flex-wrap gap-2">
+                    {% for query in demo_queries %}
+                    <button 
+                        class="demo-search bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm px-3 py-1 rounded-full transition-colors"
+                        data-query="{{ query }}"
+                    >
+                        {{ query }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Topics Section -->
+        <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Quick Help Topics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {% for topic in demo_topics %}
+                <button 
+                    class="help-topic bg-gray-100 hover:bg-blue-50 text-blue-700 px-4 py-3 rounded-lg border border-blue-200 transition-colors flex items-center"
+                    data-topic="{{ topic }}"
+                >
+                    <i class="fas fa-book-open mr-2"></i>
+                    {{ topic }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="max-w-3xl mx-auto">
+            <!-- Results will be displayed here -->
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto text-center">
+            <p>HANU-BAI Python Documentation Search Demo</p>
+            <p class="text-sm text-gray-400 mt-2">Powered by Python and Flask</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const resultsDiv = document.getElementById('results');
+            let isLoading = false;
+
+            // Search function
+            async function searchPythonDocs(query) {
+                if (!query.trim() || isLoading) return;
+                
+                isLoading = true;
+                showLoading(query);
+                
+                try {
+                    const response = await fetch('/search', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ query })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showResult(data);
+                    } else {
+                        showError(data.error || 'An error occurred');
+                    }
+                } catch (error) {
+                    showError('Failed to connect to the server');
+                    console.error('Search error:', error);
+                } finally {
+                    isLoading = false;
+                }
+            }
+
+            // Get help on topic
+            async function getHelp(topic) {
+                if (!topic.trim() || isLoading) return;
+                
+                isLoading = true;
+                showLoading(`Getting help on: ${topic}`);
+                
+                try {
+                    const response = await fetch('/help', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ topic })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showHelpResult(data);
+                    } else {
+                        showError(data.error || 'An error occurred');
+                    }
+                } catch (error) {
+                    showError('Failed to connect to the server');
+                    console.error('Help error:', error);
+                } finally {
+                    isLoading = false;
+                }
+            }
+
+            // Show loading state
+            function showLoading(query) {
+                resultsDiv.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-6 fade-in">
+                        <div class="flex items-center">
+                            <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-blue-600 mr-3"></div>
+                            <p class="text-gray-700">Searching for: <span class="font-medium">${query}</span></p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Show search result
+            function showResult(data) {
+                resultsDiv.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-6 fade-in">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold">Search Results</h3>
+                            <span class="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
+                                ${data.source || 'python_docs'}
+                            </span>
+                        </div>
+                        <div class="prose max-w-none">
+                            <p class="whitespace-pre-line">${data.response}</p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-200">
+                            <p class="text-sm text-gray-600">
+                                Searched for: <span class="font-medium">${data.query}</span>
+                            </p>
+                        </div>
+                    </div>
+                    ${resultsDiv.innerHTML}
+                `;
+            }
+
+            // Show help result
+            function showHelpResult(data) {
+                resultsDiv.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-6 fade-in">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold">
+                                <i class="fas fa-book text-blue-600 mr-2"></i>
+                                Python Help: ${data.topic}
+                            </h3>
+                        </div>
+                        <div class="prose max-w-none">
+                            <p class="whitespace-pre-line">${data.response}</p>
+                        </div>
+                    </div>
+                    ${resultsDiv.innerHTML}
+                `;
+            }
+
+            // Show error
+            function showError(message) {
+                resultsDiv.innerHTML = `
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 fade-in">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-red-700">
+                                    ${message}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${resultsDiv.innerHTML}
+                `;
+            }
+
+            // Event listeners
+            searchBtn.addEventListener('click', () => searchPythonDocs(searchInput.value));
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchPythonDocs(searchInput.value);
+                }
+            });
+
+            // Demo search buttons
+            document.querySelectorAll('.demo-search').forEach(button => {
+                button.addEventListener('click', () => {
+                    const query = button.getAttribute('data-query');
+                    searchInput.value = query;
+                    searchPythonDocs(query);
+                });
+            });
+
+            // Help topic buttons
+            document.querySelectorAll('.help-topic').forEach(button => {
+                button.addEventListener('click', () => {
+                    const topic = button.getAttribute('data-topic');
+                    getHelp(topic);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
